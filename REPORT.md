@@ -163,6 +163,16 @@ holdout 채점 뒤 코드를 검토하다 평가셋에 없던 문제를 찾았�
 
 ## 5. 전체 구조도
 
+민원은 위에서 아래로 다섯 단계를 지난다. `gate`에서 긴급, 직원 확인, 범위 밖이 갈라지고, 근거 확인에 실패한 답도 직원 확인으로 간다. 4층의 진한 카드는 네 범주 중 하나만 실행된다는 뜻의 예시다.
+
+![다섯 층의 노드와 gate, verify에서 갈라지는 경로](docs/diagrams/routing-agent-stack-flow.png)
+
+`gate`의 판단 순서와 범주마다 읽는 규약, 결과물까지 적은 흐름도다.
+
+![민원 입력부터 답변까지 노드의 흐름과 범주별 규약, 결과물](docs/diagrams/routing-agent-node-flow.png)
+
+두 그림의 원본은 [`docs/diagrams/`](docs/diagrams/)의 `.drawio` 파일이다. 같은 흐름을 코드의 노드 이름으로 적으면 다음과 같다.
+
 ```mermaid
 flowchart TD
     Q([입주민의 민원]) --> S[safety<br/>긴급 확인: 키워드 + LLM]
