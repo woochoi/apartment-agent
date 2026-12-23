@@ -1,0 +1,15 @@
+{
+ "times": 6,
+ "urgent_runs": 36,
+ "other_runs": 180,
+ "urgent_missed_runs": 0,
+ "false_alarm_runs": 6,
+ "wrong": [
+  {
+   "id": "A066",
+   "question": "문 앞이 물바다예요 누가 그런건지",
+   "kind": "ambiguous",
+   "urgent_runs": 6
+  }
+ ]
+}

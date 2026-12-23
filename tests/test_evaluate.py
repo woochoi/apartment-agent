@@ -74,3 +74,12 @@ def test_prompts_have_no_holdout_text():
     text = plain((llm.ROOT / "prompts.py").read_text(encoding="utf-8"))
     questions = df[df["split"] == "holdout"]["question"].map(plain)
     assert [q for q in questions if len(q) >= 5 and q in text] == []
+
+
+def test_safety_repeat_counts_runs(monkeypatch):
+    monkeypatch.setattr(evaluate.agent, "safety", lambda s: {"urgent": "물바다" in s["question"] or "가스" in s["question"]})
+    rows = pd.DataFrame({"id": ["1", "2", "3"], "question": ["가스 냄새", "문 앞이 물바다", "불이 났어요"],
+                         "kind": ["urgent", "ambiguous", "urgent"], "is_urgent": [1, 0, 1]})
+    s = evaluate.safety_repeat(rows, 2)
+    assert (s["urgent_missed_runs"], s["urgent_runs"], s["false_alarm_runs"], s["other_runs"]) == (2, 4, 2, 2)
+    assert [r["id"] for r in s["wrong"]] == ["2", "3"]

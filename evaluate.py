@@ -1,4 +1,4 @@
-"""평가: python evaluate.py {split,route,gate,threshold,answers,judge-check} [--split dev|holdout] [--router ...]"""
+"""평가: python evaluate.py {split,route,gate,threshold,answers,judge-check,safety-repeat} [--split dev|holdout] [--router ...]"""
 import argparse
 import json
 import os
@@ -198,12 +198,24 @@ def run_judge_check():
     return {"n": len(rows), "agrees": sum(r["agrees"] for r in rows), "rows": rows}
 
 
+def safety_repeat(df, times=6):
+    """긴급 확인을 저장된 답 없이 여러 번 실행해 결과가 달라지는지 본다."""
+    runs = pmap(lambda q: agent.safety({"question": q})["urgent"], [q for q in df["question"] for _ in range(times)])
+    df = df.assign(urgent_runs=[sum(runs[i:i + times]) for i in range(0, len(runs), times)])
+    is_urgent = df["is_urgent"].astype(bool)
+    wrong = df[df["urgent_runs"] != is_urgent * times]
+    return {"times": times, "urgent_runs": int(is_urgent.sum()) * times, "other_runs": int((~is_urgent).sum()) * times,
+            "urgent_missed_runs": int((times - df["urgent_runs"])[is_urgent].sum()),
+            "false_alarm_runs": int(df["urgent_runs"][~is_urgent].sum()),
+            "wrong": wrong[["id", "question", "kind", "urgent_runs"]].to_dict("records")}
+
+
 COMMANDS = {"route": run_route, "gate": run_gate, "threshold": run_threshold, "answers": run_answers}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("command", choices=["split", "judge-check", *COMMANDS])
+    ap.add_argument("command", choices=["split", "judge-check", "safety-repeat", *COMMANDS])
     ap.add_argument("--split", default="dev", choices=["dev", "holdout"])
     ap.add_argument("--router", nargs="+", default=["llm"], choices=list(ROUTERS))
     args = ap.parse_args()
@@ -214,6 +226,10 @@ def main():
         return print("평가셋을 조정용 36건과 holdout 36건으로 나눴습니다.")
     if not llm.has_key():
         raise SystemExit("OPENAI_API_KEY가 없습니다. .env에 키를 넣어 주세요.")
+    if args.command == "safety-repeat":
+        data = safety_repeat(load("dev"))
+        save("safety_repeat", "dev", data)
+        return print(json.dumps(data, ensure_ascii=False, indent=1))
     os.environ["APT_CACHE"] = "1"
     if args.command == "judge-check":
         data = run_judge_check()
