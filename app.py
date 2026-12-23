@@ -3,6 +3,7 @@ import streamlit as st
 
 import agent
 import llm
+import prompts
 import rulebook
 
 ROUTE_NAMES = {"FACILITY": "시설 고장", "FEE": "관리비", "NEIGHBOR": "생활 갈등", "PARKING": "주차", "OTHER": "범위 밖"}
@@ -62,7 +63,8 @@ def show_grounds(s):
         if s["handoff_reasons"]:
             st.markdown(f"**넘긴 이유** {', '.join(s['handoff_reasons'])}")
         for clause_id in s["evidence"]:
-            st.markdown((rulebook.clause(clause_id) or clause_id).replace("### ", "**", 1).replace("\n", "**\n\n", 1))
+            text = (rulebook.clause(clause_id) or clause_id).replace("~", "\\~")     # 물결표 둘은 취소선이 된다
+            st.markdown(text.replace("### ", "**", 1).replace("\n", "**\n\n", 1))
 
 
 history = st.session_state.setdefault("handed_off", [])
@@ -75,8 +77,12 @@ st.caption("이런 민원을 적어 보세요: " + " · ".join(EXAMPLES))
 if sent and not question.strip():
     st.info("민원 내용을 적어 주세요.")
 elif sent:
+    first_notice = st.empty()
+    if agent.keyword_urgent(question):      # 분류를 기다리지 않고 먼저 알린다
+        first_notice.error(f"**■ 긴급**\n\n{prompts.EMERGENCY_REPLY}")
     with st.spinner("민원을 확인하고 있습니다"):
         state = graph().invoke({"question": question.strip()})
+    first_notice.empty()
     show_status(state)
     if state["result"]:
         show_result(state)

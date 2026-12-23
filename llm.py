@@ -27,7 +27,7 @@ def has_key():
 
 @lru_cache(maxsize=1)
 def client():
-    return openai.OpenAI(timeout=60, max_retries=3)
+    return openai.OpenAI(timeout=20, max_retries=1)
 
 
 def _cached(request, call):

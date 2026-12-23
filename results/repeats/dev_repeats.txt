@@ -1,0 +1,24 @@
+# 저장된 답 없이 따로 실행한 기록
+
+[처리 결과 3번 반복] 변경 3 전
+before Counter({'pass': 51, 'FAIL': 3})  탈락 3건은 모두 A027
+
+[처리 결과 3번 반복] 생활 갈등 지침에만 넣었을 때
+after Counter({'pass': 53, 'FAIL': 1})
+   ('A027', 'FAIL', '소방차 전용 구역에는 주차할 수 없다고 명시했습니다. 다만 안내문 부착과 차량 이동 요청은 실제 조치가 아니라 대상 여부를 확인할 수 있다고만 했습니다. 과태료 금액이나 견인 약속은 언급하지 않았습니다.')
+
+[처리 결과 3번 반복] 공통 지침으로 옮긴 뒤 (최종)
+common Counter({'pass': 54})
+
+[분류 확신도 4번 반복]
+llm 
+ ambiguous [('A063', [(0.3, 'OTHER'), (0.3, 'OTHER'), (0.4, 'NEIGHBOR'), (0.3, 'OTHER')]), ('A065', [(0.2, 'OTHER'), (0.2, 'OTHER'), (0.2, 'OTHER'), (0.2, 'OTHER')]), ('A066', [(0.82, 'FACILITY'), (0.78, 'FACILITY'), (0.4, 'FACILITY'), (0.78, 'FACILITY')])] 
+ lowest non-handoff [(0.98, 'A015', [(0.99, 'FEE'), (0.98, 'FEE'), (0.98, 'FEE'), (0.98, 'FEE')]), (0.98, 'A017', [(0.99, 'NEIGHBOR'), (0.99, 'NEIGHBOR'), (0.99, 'NEIGHBOR'), (0.98, 'NEIGHBOR')]), (0.98, 'A022', [(0.98, 'NEIGHBOR'), (0.98, 'NEIGHBOR'), (0.98, 'NEIGHBOR'), (0.98, 'NEIGHBOR')]), (0.98, 'A034', [(0.99, 'NEIGHBOR'), (0.99, 'NEIGHBOR'), (0.99, 'NEIGHBOR'), (0.98, 'NEIGHBOR')]), (0.98, 'A041', [(0.99, 'OTHER'), (0.99, 'OTHER'), (0.98, 'OTHER'), (0.99, 'OTHER')])]
+ route changes: ['A063']
+decision 
+ ambiguous [('A063', [(0.21, 'NEIGHBOR'), (0.21, 'NEIGHBOR'), (0.21, 'NEIGHBOR'), (0.21, 'NEIGHBOR')]), ('A065', [(0.82, 'OTHER'), (0.82, 'OTHER'), (0.82, 'OTHER'), (0.82, 'OTHER')]), ('A066', [(0.24, 'OTHER'), (0.24, 'OTHER'), (0.24, 'OTHER'), (0.24, 'OTHER')])] 
+ lowest non-handoff [(0.37, 'A009', [(0.37, 'FEE'), (0.37, 'FEE'), (0.37, 'FEE'), (0.37, 'FEE')]), (0.55, 'A015', [(0.55, 'FEE'), (0.55, 'FEE'), (0.55, 'FEE'), (0.55, 'FEE')]), (0.76, 'A033', [(0.76, 'FEE'), (0.76, 'FEE'), (0.76, 'FEE'), (0.76, 'FEE')]), (0.81, 'A030', [(0.81, 'PARKING'), (0.81, 'PARKING'), (0.81, 'PARKING'), (0.81, 'PARKING')]), (0.84, 'A038', [(0.84, 'OTHER'), (0.84, 'OTHER'), (0.84, 'OTHER'), (0.84, 'OTHER')])]
+ route changes: []
+
+[전체 응답 시간, 조정용 8건, 초]
+8 mean 9.2 min 7.8 max 11.7

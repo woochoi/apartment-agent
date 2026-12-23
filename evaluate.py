@@ -93,6 +93,8 @@ def conditions(row):
 
 # ---- 저장 ----
 def guard(command, split):
+    if command == "threshold" and split == "holdout":
+        raise SystemExit("기준값은 조정용으로만 정합니다.")
     if split == "holdout" and (RESULTS / f"holdout_{command}.json").exists():
         raise SystemExit(f"holdout의 {command} 채점은 이미 했습니다. 한 번만 채점합니다.")
 

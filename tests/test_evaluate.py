@@ -83,3 +83,8 @@ def test_safety_repeat_counts_runs(monkeypatch):
     s = evaluate.safety_repeat(rows, 2)
     assert (s["urgent_missed_runs"], s["urgent_runs"], s["false_alarm_runs"], s["other_runs"]) == (2, 4, 2, 2)
     assert [r["id"] for r in s["wrong"]] == ["2", "3"]
+
+
+def test_threshold_is_dev_only():
+    with pytest.raises(SystemExit):
+        evaluate.guard("threshold", "holdout")

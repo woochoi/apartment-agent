@@ -85,3 +85,9 @@ def test_missing_key_is_not_an_exception(monkeypatch):
     llm.client.cache_clear()
     assert llm.has_key() is False
     assert llm.parse("m", "s", "u", Answer) is None
+
+
+def test_client_gives_up_quickly():
+    llm.client.cache_clear()
+    c = llm.client()
+    assert c.timeout <= 20 and c.max_retries <= 1

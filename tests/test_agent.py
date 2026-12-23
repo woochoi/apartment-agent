@@ -177,3 +177,28 @@ def test_decision_failure_has_zero_confidence(monkeypatch):
                                      ("윗집 층간소음이 심해요", "NEIGHBOR"), ("방문 차량 등록이요", "PARKING"), ("점심 뭐 먹죠", "OTHER")])
 def test_rule_router(q, route):
     assert routers.rule_classify({"question": q})["route"] == route
+
+
+@pytest.mark.parametrize("q", [
+    "거실 불이 나갔어요", "복도 불이 나갔어요 교체해 주세요", "도시가스 새로 신청하려면 어떻게 해요", "스파크 차량 등록하려고요",
+    "제 차가 이중주차 때문에 갇혔어요", "물이 콸콸 안 나와요", "아래층에서 담배를 피워서 연기가 올라와요", "욕실 타일이 떨어졌어요"])
+def test_everyday_words_are_not_urgent(q):
+    assert agent.keyword_urgent(q) is None
+
+
+@pytest.mark.parametrize("q", [
+    "불났어요", "불 났어요 빨리요", "주방에서 연기 나요", "외벽 타일이 떨어졌어요", "가스가 새요", "콘센트에서 스파크가 튀어요",
+    "주차장 엘리베이터에 갇혔어요", "문이 안 열려서 갇혔어요", "천장에서 물이 콸콸 쏟아져요"])
+def test_plain_emergencies_are_urgent(q):
+    assert agent.keyword_urgent(q)
+
+
+def test_failed_safety_check_mentions_119(model):
+    model(everything=None)
+    s = agent.build().invoke({"question": "계단이 이상해요"})
+    assert s["safety_failed"] and s["action"] == "HANDOFF" and s["reply"].startswith(prompts.SAFETY_UNKNOWN_REPLY)
+    assert "119" in prompts.SAFETY_UNKNOWN_REPLY
+
+
+def test_emergency_reply_fits_trapped_or_injured_people():
+    assert "억지로 열지" in prompts.EMERGENCY_REPLY and "움직일 수 있으면" in prompts.EMERGENCY_REPLY

@@ -78,3 +78,20 @@ def test_missing_key_message(screen):
 def test_says_fictional_and_not_submitted(screen):
     text = shown(screen[0]())
     assert "가상" in text and "실제로 접수되지 않" in text
+
+
+def test_emergency_notice_does_not_wait_for_the_model(screen, monkeypatch):
+    at = screen[0]()
+
+    class Stuck:
+        def invoke(self, inputs):
+            raise TimeoutError
+    st.cache_resource.clear()
+    monkeypatch.setattr(agent, "build", lambda *a, **k: Stuck())
+    assert prompts.EMERGENCY_REPLY in shown(submit(at, "가스 냄새가 나요"))
+
+
+def test_clause_times_are_not_struck_through(screen, monkeypatch):
+    monkeypatch.setitem(STATES, "handle", {**STATES["handle"], "evidence": ["제1-1조"]})
+    text = shown(submit(screen[0]("handle"), "운영 시간이 궁금해요"))
+    assert "18:00" in text and "~" not in text.replace("\\~", "")
