@@ -1,0 +1,12 @@
+{
+ "llm": {
+  "n": 36,
+  "action_accuracy": 1.0,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 0.0,
+  "ambiguous_handed_off": "3/3",
+  "wrong": []
+ }
+}

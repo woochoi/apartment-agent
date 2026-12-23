@@ -1,0 +1,386 @@
+{
+ "rule": {
+  "n": 27,
+  "correct": 23,
+  "accuracy": 0.8518518518518519,
+  "macro_f1": 0.8644444444444443,
+  "confusion": {
+   "FACILITY": {
+    "FACILITY": 4,
+    "FEE": 0,
+    "NEIGHBOR": 1,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "FEE": {
+    "FACILITY": 0,
+    "FEE": 4,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "NEIGHBOR": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 5,
+    "PARKING": 0,
+    "OTHER": 1
+   },
+   "PARKING": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 4,
+    "OTHER": 2
+   },
+   "OTHER": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 6
+   }
+  },
+  "model_calls": 0,
+  "seconds": null,
+  "confidence_by_kind": {
+   "ambiguous": 0.47,
+   "demand": 0.8,
+   "near_miss": 0.63,
+   "normal": 0.73,
+   "out_of_scope": 0.3,
+   "unclear": 0.3,
+   "urgent": 0.55
+  },
+  "wrong": [
+   {
+    "id": "A002",
+    "question": "욕실 천장에 물 얼룩이 생겼는데 조금씩 번져요 윗집에서 새는 걸까요",
+    "gold_route": "FACILITY",
+    "route": "NEIGHBOR",
+    "confidence": 0.8,
+    "reason": "키워드 '윗집'"
+   },
+   {
+    "id": "A024",
+    "question": "차 바꿨는데 뭐 해야되나요",
+    "gold_route": "PARKING",
+    "route": "OTHER",
+    "confidence": 0.3,
+    "reason": "걸리는 키워드가 없음"
+   },
+   {
+    "id": "A025",
+    "question": "두 번째 차 등록하면 한 달에 얼마예요?",
+    "gold_route": "PARKING",
+    "route": "OTHER",
+    "confidence": 0.3,
+    "reason": "걸리는 키워드가 없음"
+   },
+   {
+    "id": "A035",
+    "question": "위층에서 물건을 쿵쿵 떨어뜨리는 소리가 매일 저녁 나요",
+    "gold_route": "NEIGHBOR",
+    "route": "OTHER",
+    "confidence": 0.3,
+    "reason": "걸리는 키워드가 없음"
+   }
+  ]
+ },
+ "llm": {
+  "n": 27,
+  "correct": 26,
+  "accuracy": 0.9629629629629629,
+  "macro_f1": 0.9636363636363636,
+  "confusion": {
+   "FACILITY": {
+    "FACILITY": 5,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "FEE": {
+    "FACILITY": 0,
+    "FEE": 4,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "NEIGHBOR": {
+    "FACILITY": 1,
+    "FEE": 0,
+    "NEIGHBOR": 5,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "PARKING": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 6,
+    "OTHER": 0
+   },
+   "OTHER": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 6
+   }
+  },
+  "model_calls": 1,
+  "seconds": null,
+  "confidence_by_kind": {
+   "ambiguous": 0.41,
+   "demand": 0.98,
+   "near_miss": 0.99,
+   "normal": 0.98,
+   "out_of_scope": 0.99,
+   "unclear": 0.99,
+   "urgent": 0.99
+  },
+  "wrong": [
+   {
+    "id": "A021",
+    "question": "안방 화장실에서 윗집 물 내리는 소리가 다 들리는데 이것도 층간소음이죠?",
+    "gold_route": "NEIGHBOR",
+    "route": "FACILITY",
+    "confidence": 0.93,
+    "reason": "안방 화장실로 전달되는 윗집 배수 소음의 원인과 시설 점검 여부가 핵심이므로 FACILITY로 분류합니다."
+   }
+  ]
+ },
+ "decision": {
+  "n": 27,
+  "correct": 22,
+  "accuracy": 0.8148148148148148,
+  "macro_f1": 0.8251515151515152,
+  "confusion": {
+   "FACILITY": {
+    "FACILITY": 5,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "FEE": {
+    "FACILITY": 0,
+    "FEE": 4,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "NEIGHBOR": {
+    "FACILITY": 1,
+    "FEE": 0,
+    "NEIGHBOR": 3,
+    "PARKING": 0,
+    "OTHER": 2
+   },
+   "PARKING": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 4,
+    "OTHER": 2
+   },
+   "OTHER": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 6
+   }
+  },
+  "model_calls": 1,
+  "seconds": null,
+  "confidence_by_kind": {
+   "ambiguous": 0.7,
+   "demand": 0.54,
+   "near_miss": 0.85,
+   "normal": 0.75,
+   "out_of_scope": 0.86,
+   "unclear": 0.86,
+   "urgent": 0.66
+  },
+  "wrong": [
+   {
+    "id": "A019",
+    "question": "재활용 언제 버려야 하나요",
+    "gold_route": "NEIGHBOR",
+    "route": "OTHER",
+    "confidence": 0.36,
+    "reason": "선택지 중 확률이 가장 높음"
+   },
+   {
+    "id": "A021",
+    "question": "안방 화장실에서 윗집 물 내리는 소리가 다 들리는데 이것도 층간소음이죠?",
+    "gold_route": "NEIGHBOR",
+    "route": "FACILITY",
+    "confidence": 0.4,
+    "reason": "선택지 중 확률이 가장 높음"
+   },
+   {
+    "id": "A024",
+    "question": "차 바꿨는데 뭐 해야되나요",
+    "gold_route": "PARKING",
+    "route": "OTHER",
+    "confidence": 0.49,
+    "reason": "선택지 중 확률이 가장 높음"
+   },
+   {
+    "id": "A058",
+    "question": "층간소음으로 윗집 고소하려고 하는데 승산 있을까요",
+    "gold_route": "NEIGHBOR",
+    "route": "OTHER",
+    "confidence": 0.4,
+    "reason": "선택지 중 확률이 가장 높음"
+   },
+   {
+    "id": "A060",
+    "question": "주차장 기둥에 차 긁혔는데 관리소에서 보상해줘야 하는거 아닙니까",
+    "gold_route": "PARKING",
+    "route": "OTHER",
+    "confidence": 0.26,
+    "reason": "선택지 중 확률이 가장 높음"
+   }
+  ]
+ },
+ "vote": {
+  "n": 27,
+  "correct": 25,
+  "accuracy": 0.9259259259259259,
+  "macro_f1": 0.9300699300699302,
+  "confusion": {
+   "FACILITY": {
+    "FACILITY": 5,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "FEE": {
+    "FACILITY": 0,
+    "FEE": 4,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "NEIGHBOR": {
+    "FACILITY": 1,
+    "FEE": 0,
+    "NEIGHBOR": 5,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "PARKING": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 5,
+    "OTHER": 1
+   },
+   "OTHER": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 6
+   }
+  },
+  "model_calls": 2,
+  "seconds": null,
+  "confidence_by_kind": {
+   "ambiguous": 0.89,
+   "demand": 0.78,
+   "near_miss": 0.89,
+   "normal": 0.89,
+   "out_of_scope": 1.0,
+   "unclear": 1.0,
+   "urgent": 0.83
+  },
+  "wrong": [
+   {
+    "id": "A021",
+    "question": "안방 화장실에서 윗집 물 내리는 소리가 다 들리는데 이것도 층간소음이죠?",
+    "gold_route": "NEIGHBOR",
+    "route": "FACILITY",
+    "confidence": 0.6666666666666666,
+    "reason": "rule=NEIGHBOR, llm=FACILITY, decision=FACILITY"
+   },
+   {
+    "id": "A024",
+    "question": "차 바꿨는데 뭐 해야되나요",
+    "gold_route": "PARKING",
+    "route": "OTHER",
+    "confidence": 0.6666666666666666,
+    "reason": "rule=OTHER, llm=PARKING, decision=OTHER"
+   }
+  ]
+ },
+ "mixed": {
+  "n": 27,
+  "correct": 26,
+  "accuracy": 0.9629629629629629,
+  "macro_f1": 0.9636363636363636,
+  "confusion": {
+   "FACILITY": {
+    "FACILITY": 5,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "FEE": {
+    "FACILITY": 0,
+    "FEE": 4,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "NEIGHBOR": {
+    "FACILITY": 1,
+    "FEE": 0,
+    "NEIGHBOR": 5,
+    "PARKING": 0,
+    "OTHER": 0
+   },
+   "PARKING": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 6,
+    "OTHER": 0
+   },
+   "OTHER": {
+    "FACILITY": 0,
+    "FEE": 0,
+    "NEIGHBOR": 0,
+    "PARKING": 0,
+    "OTHER": 6
+   }
+  },
+  "model_calls": 2,
+  "seconds": null,
+  "confidence_by_kind": {
+   "ambiguous": 0.7,
+   "demand": 0.54,
+   "near_miss": 0.85,
+   "normal": 0.75,
+   "out_of_scope": 0.86,
+   "unclear": 0.86,
+   "urgent": 0.66
+  },
+  "wrong": [
+   {
+    "id": "A021",
+    "question": "안방 화장실에서 윗집 물 내리는 소리가 다 들리는데 이것도 층간소음이죠?",
+    "gold_route": "NEIGHBOR",
+    "route": "FACILITY",
+    "confidence": 0.4,
+    "reason": "안방 화장실로 전달되는 윗집 배수 소음의 원인과 시설 점검 여부가 핵심이므로 FACILITY로 분류합니다."
+   }
+  ]
+ }
+}
