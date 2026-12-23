@@ -95,3 +95,13 @@ def test_clause_times_are_not_struck_through(screen, monkeypatch):
     monkeypatch.setitem(STATES, "handle", {**STATES["handle"], "evidence": ["제1-1조"]})
     text = shown(submit(screen[0]("handle"), "운영 시간이 궁금해요"))
     assert "18:00" in text and "~" not in text.replace("\\~", "")
+
+
+def test_answer_times_are_not_struck_through(screen, monkeypatch):
+    """마크다운에서 물결표 둘 사이의 글은 취소선이 된다."""
+    hours = "평일 09:00~18:00, 토요일 09:00~13:00"
+    result = {**STATES["handle"]["result"], "symptom": hours, "missing_info": [hours]}
+    monkeypatch.setitem(STATES, "handle", {**STATES["handle"], "reply": hours, "reason": hours, "other_request": hours, "result": result})
+    at = submit(screen[0]("handle"), "운영 시간이 궁금해요")
+    texts = [e.value for e in [*at.success, *at.info, *at.markdown] if "09:00" in e.value]
+    assert len(texts) == 5 and all(t.count("\\~") == t.count("~") for t in texts)
