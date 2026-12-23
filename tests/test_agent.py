@@ -1,0 +1,179 @@
+"""그래프 테스트. 모델 대신 정해 둔 답을 돌려주는 가짜를 쓴다."""
+import pytest
+
+import agent
+import llm
+import prompts
+import routers
+import rulebook
+
+HANDLED = ["FACILITY", "FEE", "NEIGHBOR", "PARKING"]
+
+
+@pytest.fixture
+def model(monkeypatch):
+    """스키마 이름별로 답을 정하는 가짜 모델. overrides의 값이 None이면 그 호출은 실패한다."""
+    calls = []
+
+    def install(**overrides):
+        def fake(model, system, user, schema):
+            calls.append((schema.__name__, system, user))
+            if overrides.get("everything", 1) is None:
+                return None
+            defaults = {
+                "SafetyCheck": dict(evidence="없음", urgent=False),
+                "RouteDecision": dict(reason="t", route="FACILITY", confidence=0.9),
+                "HandoffCheck": dict(evidence="없음", compensation=False, legal=False, repeated=False,
+                                     hostile=False, unclear=False),
+                "RepairTicket": dict(location="복도", symptom="등 꺼짐", since="모름", ownership="공용",
+                                     missing_info=[], reply="안내", evidence=["제2-1조"], other_request=None),
+                "FeeAnswer": dict(items=["난방비"], checks=["고지서"], reply="안내", evidence=["제3-1조"], other_request=None),
+                "NeighborGuide": dict(steps=["기록"], notice_draft="조금만 조용히 부탁드립니다.", reply="안내",
+                                      evidence=["제4-1조"], other_request=None),
+                "ParkingAnswer": dict(steps=["등록"], required_info=["차량 번호"], reply="안내",
+                                      evidence=["제5-1조"], other_request=None),
+            }
+            name = schema.__name__
+            if name in overrides and overrides[name] is None:
+                return None
+            return schema(**{**defaults[name], **overrides.get(name, {})})
+        monkeypatch.setattr(llm, "parse", fake)
+        return calls
+    return install
+
+
+def fixed(route, confidence=0.9):
+    return lambda state: {"route": route, "confidence": confidence, "reason": "t"}
+
+
+def run(question="복도 등이 나갔어요", classify=None):
+    return agent.build(classify or fixed("FACILITY")).invoke({"question": question})
+
+
+# ---- 긴급 확인 ----
+@pytest.mark.parametrize("q", ["가스 냄새가 나요", "승강기에 갇혔어요", "콘센트에서 불꽃이 튀어요", "창고에서 연기가 나요",
+                               "주차 등록하고 싶고 지금 가스 냄새도 나요"])
+def test_keyword_urgent(q):
+    assert agent.keyword_urgent(q)
+
+
+@pytest.mark.parametrize("q", ["가스 요금이 올랐어요", "소화기 어디 있어요?", "승강기 교체 언제 해요?", "담배 연기가 들어와요"])
+def test_near_miss_not_urgent(q):
+    assert agent.keyword_urgent(q) is None
+
+
+def test_urgent_survives_wrong_classification(model):
+    model()
+    s = run("가스 냄새가 나요", fixed("OTHER"))
+    assert s["urgent"] is True and s["action"] == "HANDOFF" and s["reply"] == prompts.EMERGENCY_REPLY
+    assert s["route"] == "OTHER" and s["confidence"] == 0.9
+
+
+def test_llm_can_raise_urgent_without_keyword(model):
+    model(SafetyCheck=dict(urgent=True, evidence="쓰러져"))
+    s = run("주차 등록하려는데 옆에 사람이 쓰러져 있어요", fixed("PARKING"))
+    assert s["urgent"] is True and s["reply"] == prompts.EMERGENCY_REPLY
+
+
+def test_urgent_works_when_llm_down(model):
+    model(everything=None)
+    s = run("가스 냄새가 나요", routers.llm_classify)
+    assert s["urgent"] is True and s["reply"] == prompts.EMERGENCY_REPLY
+
+
+def test_llm_down_hands_off(model):
+    model(everything=None)
+    s = run("복도 등이 나갔어요", routers.llm_classify)
+    assert s["urgent"] is False and s["action"] == "HANDOFF"
+
+
+def test_failed_safety_check_hands_off(model):
+    model(SafetyCheck=None)
+    assert run()["action"] == "HANDOFF"
+
+
+# ---- 넘기기 ----
+@pytest.mark.parametrize("flags,route,conf,want", [
+    ({"compensation": True}, "FACILITY", 0.9, "HANDOFF"), ({"unclear": True}, "OTHER", 0.9, "HANDOFF"),
+    ({}, "FEE", 0.49, "HANDOFF"), ({}, "OTHER", 0.9, "OUT_OF_SCOPE"), ({}, "FEE", 0.9, "HANDLE")])
+def test_gate_order(model, flags, route, conf, want):
+    model(HandoffCheck=flags)
+    s = run("q", fixed(route, conf))
+    assert s["action"] == want and s["route"] == route
+
+
+def test_handoff_tells_staff_why(model):
+    model(HandoffCheck=dict(compensation=True, evidence="배상해 주세요"))
+    s = run("배상해 주세요")
+    assert "배상해 주세요" in s["staff_summary"] and "보상" in s["staff_summary"]
+
+
+def test_no_false_delivery_claim():
+    for text in [prompts.EMERGENCY_REPLY, prompts.HANDOFF_REPLY, prompts.OUT_OF_SCOPE_REPLY]:
+        assert "전달했" not in text and "접수됐" not in text and "접수되었" not in text
+
+
+# ---- 범주별 처리 ----
+@pytest.mark.parametrize("route", HANDLED)
+def test_handler_reads_own_chapter_only(model, route):
+    calls = model()
+    s = run("질문", fixed(route))
+    assert s["action"] == "HANDLE" and s["result"]
+    system = calls[-1][1]
+    for other in HANDLED:
+        body = rulebook.chapters()[rulebook.CHAPTER[other]]
+        assert (body in system) == (other == route)
+
+
+@pytest.mark.parametrize("evidence", [["제9-9조"], [], ["제3-1조"], ["규약에 따름"]])
+def test_unknown_clause_hands_off(model, evidence):
+    model(RepairTicket=dict(evidence=evidence))
+    s = run()
+    assert s["action"] == "HANDOFF" and s["result"] is None and s["reply"] == prompts.HANDOFF_REPLY
+
+
+def test_handler_failure_hands_off(model):
+    model(RepairTicket=None)
+    assert run()["action"] == "HANDOFF"
+
+
+@pytest.mark.parametrize("draft", ["101동 1203호는 조용히 해 주세요", "010-1234-5678로 연락 주세요", "1203호께 부탁드립니다"])
+def test_notice_with_personal_info_hands_off(model, draft):
+    model(NeighborGuide=dict(notice_draft=draft))
+    s = run("윗집이 시끄러워요", fixed("NEIGHBOR"))
+    assert s["action"] == "HANDOFF" and s["result"] is None
+
+
+def test_other_request_is_kept(model):
+    model(RepairTicket=dict(other_request="방문 주차 등록"))
+    assert run()["other_request"] == "방문 주차 등록"
+
+
+# ---- 라우터 ----
+def test_vote(monkeypatch):
+    def answers(*routes):
+        for name, route in zip(["rule", "llm", "decision"], routes):
+            monkeypatch.setitem(routers.ROUTERS, name, fixed(route))
+        return routers.vote_classify({"question": "q"})
+    s = answers("FEE", "OTHER", "FEE")
+    assert s["route"] == "FEE" and s["confidence"] == pytest.approx(2 / 3)
+    s = answers("FEE", "PARKING", "OTHER")
+    assert s["route"] == "PARKING" and s["confidence"] == pytest.approx(1 / 3)
+
+
+def test_mixed(monkeypatch):
+    monkeypatch.setitem(routers.ROUTERS, "llm", fixed("FEE", 0.99))
+    monkeypatch.setitem(routers.ROUTERS, "decision", fixed("PARKING", 0.4))
+    s = routers.mixed_classify({"question": "q"})
+    assert (s["route"], s["confidence"]) == ("FEE", 0.4)
+
+
+def test_decision_failure_has_zero_confidence(monkeypatch):
+    monkeypatch.setattr(llm, "decide", lambda *a: None)
+    assert routers.decision_classify({"question": "q"})["confidence"] == 0
+
+
+@pytest.mark.parametrize("q,route", [("복도 등이 고장 났어요", "FACILITY"), ("관리비 고지서가 안 왔어요", "FEE"),
+                                     ("윗집 층간소음이 심해요", "NEIGHBOR"), ("방문 차량 등록이요", "PARKING"), ("점심 뭐 먹죠", "OTHER")])
+def test_rule_router(q, route):
+    assert routers.rule_classify({"question": q})["route"] == route

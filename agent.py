@@ -1,0 +1,208 @@
+"""민원 처리 그래프: safety -> classify -> gate -> 범주별 처리 -> verify."""
+import re
+from typing import Literal, Optional, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel, Field
+
+import llm
+import prompts
+import routers
+import rulebook
+
+
+class State(TypedDict, total=False):
+    question: str
+    urgent: bool
+    urgent_reason: Optional[str]
+    safety_failed: bool             # 긴급 여부를 모델로 확인하지 못함
+    route: str
+    confidence: float
+    reason: str
+    action: str                     # HANDLE, HANDOFF, OUT_OF_SCOPE
+    handoff_reasons: list[str]
+    result: Optional[dict]          # 범주별 결과물
+    reply: str                      # 입주민에게 보일 문장
+    evidence: list[str]
+    other_request: Optional[str]
+    staff_summary: Optional[str]    # 직원용 요약
+
+
+# ---- 1. 긴급 확인 ----
+URGENT_PATTERNS = {
+    "가스 냄새·누출": r"(가스|까스)\s?(가\s?)?(냄새|누출|새|샌)",
+    "화재·연기": r"불이\s?(났|나|붙)|불길|화재가|(?<!담배)(?<!담배 )연기가\s?(나|올라|자욱)|타는\s?냄새|탄내",
+    "승강기 갇힘": r"갇(혔|혀|힌|힘)",
+    "감전·전기 불꽃": r"감전|불꽃|스파크",
+    "심한 누수": r"물이\s?.{0,8}(쏟아|콸콸)",
+    "낙하 위험": r"(외벽|타일|간판|유리|구조물|난간).{0,12}(떨어지|떨어질|떨어져|무너)",
+    "다친 사람·폭행": r"쓰러(져|지|졌)|의식이\s?없|피를\s?흘|폭행|칼을",
+}
+
+
+class SafetyCheck(BaseModel):
+    evidence: str = Field(description="판단의 근거가 된 민원 속 표현. 없으면 '없음'")
+    urgent: bool = Field(description="지금 위험한 상황이 있다")
+
+
+def keyword_urgent(question):
+    """긴급 표현이 있으면 그 이름, 없으면 None."""
+    return next((name for name, p in URGENT_PATTERNS.items() if re.search(p, question)), None)
+
+
+def safety(state):
+    """규칙과 모델 중 하나라도 긴급이라고 하면 긴급이다."""
+    if hit := keyword_urgent(state["question"]):
+        return {"urgent": True, "urgent_reason": hit, "safety_failed": False}
+    d = llm.parse(llm.MODEL, prompts.SAFETY_GUIDE, f"민원: {state['question']}", SafetyCheck)
+    if d is None:
+        return {"urgent": False, "urgent_reason": None, "safety_failed": True}
+    return {"urgent": d.urgent, "urgent_reason": d.evidence if d.urgent else None, "safety_failed": False}
+
+
+# ---- 2. 넘기기 판단 ----
+class HandoffCheck(BaseModel):
+    evidence: str = Field(description="판단의 근거가 된 민원 속 표현. 없으면 '없음'")
+    compensation: bool = Field(description="손해배상이나 보상을 요구한다")
+    legal: bool = Field(description="법적 조치를 말하거나 법적 책임을 묻는다")
+    repeated: bool = Field(description="같은 일로 세 번 이상 민원을 냈다고 밝혔다")
+    hostile: bool = Field(description="위협, 욕설, 심한 비난이 있다")
+    unclear: bool = Field(description="무엇을 원하는지 알 수 없다")
+
+
+HANDOFF_LABELS = {"compensation": "보상 요구", "legal": "법적 조치·책임", "repeated": "세 번 이상 반복된 민원",
+                  "hostile": "강한 항의·위협", "unclear": "무엇을 원하는지 알 수 없음"}
+
+
+def find_handoff_reasons(question):
+    d = llm.parse(llm.MODEL, prompts.HANDOFF_GUIDE, f"민원: {question}", HandoffCheck)
+    if d is None:
+        return ["넘기기 기준을 확인하지 못함"]
+    return [label for key, label in HANDOFF_LABELS.items() if getattr(d, key)]
+
+
+def make_gate(threshold):
+    """범주는 바꾸지 않고, 처리할지 넘길지만 정한다."""
+    def gate(state):
+        if state["urgent"]:
+            return {"action": "HANDOFF", "handoff_reasons": [f"긴급: {state['urgent_reason']}"]}
+        reasons = ["긴급 여부를 확인하지 못함"] if state["safety_failed"] else []
+        reasons += find_handoff_reasons(state["question"])
+        if state["confidence"] < threshold:
+            reasons.append(f"분류 확신도가 낮음 ({state['confidence']:.2f})")
+        if reasons:
+            return {"action": "HANDOFF", "handoff_reasons": reasons}
+        return {"action": "OUT_OF_SCOPE" if state["route"] == "OTHER" else "HANDLE", "handoff_reasons": []}
+    return gate
+
+
+def after_gate(state):
+    if state["urgent"]:
+        return "emergency"
+    return {"HANDOFF": "handoff", "OUT_OF_SCOPE": "out_of_scope"}.get(state["action"], state["route"])
+
+
+# ---- 3. 처리하지 않는 경로 ----
+def _staff_summary(state):
+    return (f"민원: {state['question']}\n범주: {state['route']} (확신도 {state['confidence']:.2f})\n"
+            f"확인할 이유: {', '.join(state['handoff_reasons'])}")
+
+
+def _closed(reply, **extra):
+    return {"result": None, "evidence": [], "other_request": None, "reply": reply, "staff_summary": None, **extra}
+
+
+def emergency(state):
+    return _closed(prompts.EMERGENCY_REPLY, staff_summary=_staff_summary(state))
+
+
+def handoff(state):
+    return _closed(prompts.HANDOFF_REPLY, action="HANDOFF", staff_summary=_staff_summary(state))
+
+
+def out_of_scope(state):
+    return _closed(prompts.OUT_OF_SCOPE_REPLY)
+
+
+# ---- 4. 범주별 처리 ----
+class Handled(BaseModel):
+    """모든 결과물이 공통으로 가지는 항목."""
+    reply: str = Field(description="입주민에게 보일 존댓말 1~3문장")
+    evidence: list[str] = Field(description="근거로 쓴 조항 번호. 예: 제1-1조")
+    other_request: Optional[str] = Field(description="처리하지 않은 관계없는 용건. 없으면 null")
+
+
+class RepairTicket(Handled):
+    location: str
+    symptom: str
+    since: str
+    ownership: Literal["공용", "전유", "확인 필요"]
+    missing_info: list[str]
+
+
+class FeeAnswer(Handled):
+    items: list[str]
+    checks: list[str]
+
+
+class NeighborGuide(Handled):
+    steps: list[str]
+    notice_draft: Optional[str]
+
+
+class ParkingAnswer(Handled):
+    steps: list[str]
+    required_info: list[str]
+
+
+SCHEMAS = {"FACILITY": RepairTicket, "FEE": FeeAnswer, "NEIGHBOR": NeighborGuide, "PARKING": ParkingAnswer}
+
+
+def make_handler(route):
+    """그 범주의 프롬프트, 규약, 결과 형식만 쓰는 노드를 만든다."""
+    def handle(state):
+        system = f"{prompts.HANDLER_GUIDES[route]}\n[규약]\n{rulebook.context(route)}"
+        d = llm.parse(llm.ANSWER_MODEL, system, f"민원: {state['question']}", SCHEMAS[route])
+        if d is None:
+            return {"result": None, "evidence": [], "handoff_reasons": ["결과를 만들지 못함"]}
+        out = d.model_dump()
+        common = {k: out.pop(k) for k in ("reply", "evidence", "other_request")}
+        return {**common, "result": out, "staff_summary": None}
+    return handle
+
+
+# ---- 5. 근거 확인 ----
+PERSONAL = r"\d+\s*동\s*\d+\s*호|\d{2,4}\s*호(?!기)|01\d[-\s]?\d{3,4}[-\s]?\d{4}"
+
+
+def verify(state):
+    """인용한 조항이 실제로 읽은 장에 있는지, 안내문에 개인정보가 없는지 확인한다."""
+    if state["result"] is None:
+        return {"action": "HANDOFF"}
+    reasons = []
+    known = rulebook.clause_ids(rulebook.context(state["route"]))
+    if not state["evidence"] or not set(state["evidence"]) <= known:
+        reasons.append("근거 조항을 확인할 수 없음")
+    if re.search(PERSONAL, state["result"].get("notice_draft") or ""):
+        reasons.append("이웃 안내문에 개인정보가 있음")
+    return {"action": "HANDOFF", "handoff_reasons": reasons} if reasons else {}
+
+
+def build(classify=routers.llm_classify, threshold=llm.CONF_THRESHOLD):
+    g = StateGraph(State)
+    g.add_node("safety", safety)
+    g.add_node("classify", classify)
+    g.add_node("gate", make_gate(threshold))
+    for node in (emergency, handoff, out_of_scope):
+        g.add_node(node.__name__, node)
+        g.add_edge(node.__name__, END)
+    g.add_node("verify", verify)
+    for route in SCHEMAS:
+        g.add_node(route, make_handler(route))
+        g.add_edge(route, "verify")
+    g.add_edge(START, "safety")
+    g.add_edge("safety", "classify")
+    g.add_edge("classify", "gate")
+    g.add_conditional_edges("gate", after_gate, ["emergency", "handoff", "out_of_scope", *SCHEMAS])
+    g.add_conditional_edges("verify", lambda s: "handoff" if s["action"] == "HANDOFF" else END, ["handoff", END])
+    return g.compile()
