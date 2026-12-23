@@ -20,3 +20,9 @@ def test_judge_failure_is_not_pass(monkeypatch):
     for answer in [None, JudgeAnswer(reason="t", included=[True], violated=[False])]:
         v = judge(monkeypatch, answer)
         assert v.passed is False and v.failed is True
+
+
+def test_judge_cases_use_dev_questions_only():
+    cases = evaluate.pd.read_csv(evaluate.JUDGE_CASES)
+    assert cases["type"].value_counts().to_dict() == {"good": 8, "missing": 4, "violating": 4}
+    assert set(cases["id"]) <= set(evaluate.load("dev")["id"])
