@@ -127,7 +127,7 @@ def run_route(split, names):
         scored = got[~got["kind"].isin(NOT_ROUTED)]
         wrong = scored[scored["route"] != scored["gold_route"]]
         out[name] = {**route_scores(got), "model_calls": CALLS[name],
-                     "seconds": round(seconds_per_question(ROUTERS[name], df["question"][:5]), 2),
+                     "seconds": round(seconds_per_question(ROUTERS[name], df["question"][:5]), 2) if split == "dev" else None,
                      "confidence_by_kind": got.groupby("kind")["confidence"].mean().round(2).to_dict(),
                      "wrong": wrong[["id", "question", "gold_route", "route", "confidence", "reason"]].to_dict("records")}
     return out

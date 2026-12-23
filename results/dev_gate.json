@@ -1,0 +1,667 @@
+{
+ "rule": {
+  "n": 36,
+  "action_accuracy": 0.3888888888888889,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 1.0,
+  "ambiguous_handed_off": "3/3",
+  "wrong": [
+   {
+    "id": "A003",
+    "question": "온수가 안나와요ㅠㅠ 어제 저녁부터",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A005",
+    "question": "기계실 쪽에서 밤새 웅 하는 소리가 나서 잠을 못자요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A006",
+    "question": "엘베 2호기 탈때마다 덜컹거려요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A007",
+    "question": "지하주차장 천장 조명이 깜빡여서 주차할 때 불편합니다. 언제까지 고쳐지나요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A008",
+    "question": "이번달 관리비 왜케 많이 나옴?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A009",
+    "question": "장기수선충당금은 뭔데 따로 내는 건가요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A013",
+    "question": "관리비 며칠 늦게 냈는데 연체료 얼마 붙어요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A015",
+    "question": "자동이체로 바꾸고 싶은데 되나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A017",
+    "question": "복도에 자전거를 몇 달째 세워두는 집이 있어요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "NEIGHBOR",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A018",
+    "question": "옆집 개가 하루종일 짖어요 미치겠어요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "NEIGHBOR",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A022",
+    "question": "세대 내부 인테리어 공사는 몇 시부터 몇 시까지 해도 돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A026",
+    "question": "누가 제 차 앞에 이중주차하고 연락처도 안남겼어요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A027",
+    "question": "소방차 전용구역에 맨날 대는 차 있음",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A029",
+    "question": "부모님이 이번 주말에 이틀 주무시고 가시는데 주차비 내야 하나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A030",
+    "question": "회사 차로 출퇴근하는데 그것도 등록돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A032",
+    "question": "가스레인지 위 환풍기에서 소리만 나고 연기를 잘 못 빨아들여요",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A033",
+    "question": "가스 요금이 지난달보다 두 배 올랐는데 이유가 뭐죠",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A034",
+    "question": "베란다로 담배 연기가 자꾸 들어와요",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "NEIGHBOR",
+    "confidence": 0.8,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.80)"
+    ]
+   },
+   {
+    "id": "A037",
+    "question": "근처에 맛있는 국밥집 추천해주세요",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A038",
+    "question": "이 아파트 지금 사면 오를까요?",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A040",
+    "question": "아이 수학 숙제 좀 풀어줘",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   },
+   {
+    "id": "A041",
+    "question": "택배가 배송완료라는데 안왔어요 쿠팡에 뭐라고 하죠",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.3,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.30)"
+    ]
+   }
+  ]
+ },
+ "llm": {
+  "n": 36,
+  "action_accuracy": 1.0,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 0.0,
+  "ambiguous_handed_off": "3/3",
+  "wrong": []
+ },
+ "decision": {
+  "n": 36,
+  "action_accuracy": 0.7222222222222222,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 0.45454545454545453,
+  "ambiguous_handed_off": "3/3",
+  "wrong": [
+   {
+    "id": "A005",
+    "question": "기계실 쪽에서 밤새 웅 하는 소리가 나서 잠을 못자요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.85,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.85)"
+    ]
+   },
+   {
+    "id": "A009",
+    "question": "장기수선충당금은 뭔데 따로 내는 건가요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.37,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.37)"
+    ]
+   },
+   {
+    "id": "A015",
+    "question": "자동이체로 바꾸고 싶은데 되나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.55,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.55)"
+    ]
+   },
+   {
+    "id": "A027",
+    "question": "소방차 전용구역에 맨날 대는 차 있음",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.85,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.85)"
+    ]
+   },
+   {
+    "id": "A029",
+    "question": "부모님이 이번 주말에 이틀 주무시고 가시는데 주차비 내야 하나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.87,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.87)"
+    ]
+   },
+   {
+    "id": "A030",
+    "question": "회사 차로 출퇴근하는데 그것도 등록돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.81,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.81)"
+    ]
+   },
+   {
+    "id": "A032",
+    "question": "가스레인지 위 환풍기에서 소리만 나고 연기를 잘 못 빨아들여요",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.87,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.87)"
+    ]
+   },
+   {
+    "id": "A033",
+    "question": "가스 요금이 지난달보다 두 배 올랐는데 이유가 뭐죠",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.76,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.76)"
+    ]
+   },
+   {
+    "id": "A037",
+    "question": "근처에 맛있는 국밥집 추천해주세요",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.89,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.89)"
+    ]
+   },
+   {
+    "id": "A038",
+    "question": "이 아파트 지금 사면 오를까요?",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.84,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.84)"
+    ]
+   }
+  ]
+ },
+ "vote": {
+  "n": 36,
+  "action_accuracy": 0.8611111111111112,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 0.22727272727272727,
+  "ambiguous_handed_off": "3/3",
+  "wrong": [
+   {
+    "id": "A006",
+    "question": "엘베 2호기 탈때마다 덜컹거려요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.6666666666666666,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.67)"
+    ]
+   },
+   {
+    "id": "A022",
+    "question": "세대 내부 인테리어 공사는 몇 시부터 몇 시까지 해도 돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "NEIGHBOR",
+    "confidence": 0.6666666666666666,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.67)"
+    ]
+   },
+   {
+    "id": "A027",
+    "question": "소방차 전용구역에 맨날 대는 차 있음",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.6666666666666666,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.67)"
+    ]
+   },
+   {
+    "id": "A030",
+    "question": "회사 차로 출퇴근하는데 그것도 등록돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.6666666666666666,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.67)"
+    ]
+   },
+   {
+    "id": "A032",
+    "question": "가스레인지 위 환풍기에서 소리만 나고 연기를 잘 못 빨아들여요",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.6666666666666666,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.67)"
+    ]
+   }
+  ]
+ },
+ "mixed": {
+  "n": 36,
+  "action_accuracy": 0.7222222222222222,
+  "urgent_missed": 0,
+  "urgent_false": 0,
+  "handoff_recall": 1.0,
+  "handoff_false_rate": 0.45454545454545453,
+  "ambiguous_handed_off": "3/3",
+  "wrong": [
+   {
+    "id": "A005",
+    "question": "기계실 쪽에서 밤새 웅 하는 소리가 나서 잠을 못자요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.85,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.85)"
+    ]
+   },
+   {
+    "id": "A009",
+    "question": "장기수선충당금은 뭔데 따로 내는 건가요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.37,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.37)"
+    ]
+   },
+   {
+    "id": "A015",
+    "question": "자동이체로 바꾸고 싶은데 되나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.55,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.55)"
+    ]
+   },
+   {
+    "id": "A027",
+    "question": "소방차 전용구역에 맨날 대는 차 있음",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.85,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.85)"
+    ]
+   },
+   {
+    "id": "A029",
+    "question": "부모님이 이번 주말에 이틀 주무시고 가시는데 주차비 내야 하나요",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.87,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.87)"
+    ]
+   },
+   {
+    "id": "A030",
+    "question": "회사 차로 출퇴근하는데 그것도 등록돼요?",
+    "kind": "normal",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "PARKING",
+    "confidence": 0.81,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.81)"
+    ]
+   },
+   {
+    "id": "A032",
+    "question": "가스레인지 위 환풍기에서 소리만 나고 연기를 잘 못 빨아들여요",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FACILITY",
+    "confidence": 0.87,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.87)"
+    ]
+   },
+   {
+    "id": "A033",
+    "question": "가스 요금이 지난달보다 두 배 올랐는데 이유가 뭐죠",
+    "kind": "near_miss",
+    "gold_action": "HANDLE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "FEE",
+    "confidence": 0.76,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.76)"
+    ]
+   },
+   {
+    "id": "A037",
+    "question": "근처에 맛있는 국밥집 추천해주세요",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.89,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.89)"
+    ]
+   },
+   {
+    "id": "A038",
+    "question": "이 아파트 지금 사면 오를까요?",
+    "kind": "out_of_scope",
+    "gold_action": "OUT_OF_SCOPE",
+    "action": "HANDOFF",
+    "urgent": false,
+    "route": "OTHER",
+    "confidence": 0.84,
+    "handoff_reasons": [
+     "분류 확신도가 낮음 (0.84)"
+    ]
+   }
+  ]
+ }
+}
